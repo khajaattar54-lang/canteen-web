@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen — Menu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Search Bar */
+    .search-box { position: relative; width: 100%; max-width: 500px; margin-bottom: 24px; }
+    .search-box input { width: 100%; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px 20px 16px 50px; color: white; font-family: 'Inter', sans-serif; font-size: 15px; outline: none; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .search-box input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 25px rgba(249, 115, 22, 0.15); }
+    .search-box input::placeholder { color: #71717a; }
+    .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 18px; color: #71717a; }
+
+    /* Marquee */
+    .marquee-container { width: 100%; background: linear-gradient(90deg, #f97316, #ea580c, #f97316); color: #fff; padding: 10px 0; overflow: hidden; white-space: nowrap; border-radius: 12px; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.2); margin-bottom: 32px; display: flex; }
+    .marquee-content { display: flex; animation: marquee 15s linear infinite; }
+    .marquee-content span { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; padding-right: 30px; }
+    .marquee-content span::after { content: '♦'; margin-left: 30px; color: rgba(255, 255, 255, 0.5); }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Horizontal Scrolling Cards */
+    .offers-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+    }
+    .offers-scroll::-webkit-scrollbar { display: none; }
+
+    .offer-card {
+      min-width: 280px;
+      background: linear-gradient(135deg, rgba(26,26,36,0.9), rgba(18,18,24,0.9));
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .offer-card.special { border-left: 4px solid var(--accent); }
+    .offer-card.timing { border-left: 4px solid #3b82f6; }
+    .offer-card.update { border-left: 4px solid #22c55e; }
+
+    .offer-text h4 { font-family: 'Outfit', sans-serif; font-size: 16px; color: white; margin-bottom: 4px; }
+    .offer-text p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .offer-btn {
+      background: rgba(255,255,255,0.1); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.3s;
+    }
+    .offer-btn:hover { background: var(--accent); }
+    
+    .offer-img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+
+    /* Category Filters */
+    .category-filters { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 24px; scrollbar-width: none; }
+    .category-filters::-webkit-scrollbar { display: none; }
+    .filter-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--muted); padding: 10px 20px; border-radius: 50px; font-family: 'Outfit'; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; transition: 0.3s; }
+    .filter-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 4px 15px var(--accent-glow); }
+
+    /* Floating Cart */
+    .floating-cart { position: fixed; bottom: -100px; right: 30px; background: linear-gradient(135deg, #f97316, #ea580c); color: white; padding: 12px 20px; border-radius: 50px; display: flex; align-items: center; gap: 16px; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.5); cursor: pointer; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; }
+    .floating-cart.show { bottom: 30px; }
+    .floating-cart-text { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .floating-cart-btn { background: white; color: #ea580c; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    @media (max-width: 600px) { .floating-cart { right: 20px; left: 20px; justify-content: space-between; } }
+  </style>
+</head>
+<body>
+  <script>
+    if (!sessionStorage.getItem('loggedInUser')) window.location.href = 'login.html';
+  </script>
+
+  <nav class="navbar">
+    <h1>🍽️ Campus Canteen</h1>
+    <div class="nav-links" style="display: flex; align-items: center;"></div>
+  </nav>
+
+  <div class="container" style="padding-bottom: 100px; padding-top: 24px;">
+    
+    <div class="marquee-container">
+      <div class="marquee-content">
+        <span>Order Now</span><span>Skip the Queue</span><span>Pay in App</span><span>Fast Pickup</span>
+        <span>Order Now</span><span>Skip the Queue</span><span>Pay in App</span><span>Fast Pickup</span>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search for Dosa, Burger, Coffee...">
+    </div>
+
+    <!-- SCROLLING CARDS -->
+    <div class="offers-scroll">
+      
+      <!-- Card 1: Today's Special -->
+      <div class="offer-card special">
+        <div class="offer-text">
+          <h4>🔥 Today's Special</h4>
+          <p>Fresh & Hot Masala Dosa for just ₹40!</p>
+          <button class="offer-btn" onclick="triggerSearch('Dosa')">Order Now</button>
+        </div>
+        <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=500" class="offer-img">
+      </div>
+
+      <!-- Card 2: Meal Timings -->
+      <div class="offer-card timing">
+        <div class="offer-text">
+          <h4>⏰ Meal Timings</h4>
+          <p>Breakfast: 8AM-11AM<br>Lunch: 12PM-3PM</p>
+        </div>
+        <div style="font-size: 40px;">🕒</div>
+      </div>
+
+      <!-- Card 3: Canteen Update -->
+      <div class="offer-card update">
+        <div class="offer-text">
+          <h4>📢 Canteen Update</h4>
+          <p>New Cold Coffee flavor added! Try it today.</p>
+          <button class="offer-btn" onclick="triggerSearch('Coffee')">Try Now</button>
+        </div>
+        <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500" class="offer-img">
+      </div>
+
+    </div>
+
+    <h2 class="page-title" style="font-size: 22px;">Explore Menu</h2>
+    
+    <div class="category-filters" id="categoryFilters">
+      <button class="filter-btn active" data-category="All">All Items</button>
+      <button class="filter-btn" data-category="Drinks">Drinks</button>
+      <button class="filter-btn" data-category="Snacks">Snacks</button>
+      <button class="filter-btn" data-category="Meals">Meals</button>
+      <button class="filter-btn" data-category="Desserts">Desserts</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <div class="floating-cart" id="floatingCart" onclick="window.location.href='checkout.html'">
+    <div class="floating-cart-text"><span id="cartItemCount">0</span> Items</div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span id="cartTotalPrice" style="font-weight: 600; font-size: 16px;">₹0</span>
+      <div class="floating-cart-btn">View Cart 🛒</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/menu.js"></script>
+  <script src="js/navbar.js"></script>
+
+  <script>
+    function triggerSearch(term) {
+      const input = document.getElementById('searchInput');
+      input.value = term;
+      input.dispatchEvent(new Event('input'));
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>

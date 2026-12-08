@@ -97,6 +97,7 @@ async function renderSlots() {
   });
 }
 
+// CONFIRM BUTTON LOGIC
 document.getElementById('confirmBtn').addEventListener('click', async () => {
   const name = document.getElementById('studentName').value.trim();
   if (!name) return alert('Please enter your name');
@@ -108,28 +109,35 @@ document.getElementById('confirmBtn').addEventListener('click', async () => {
   
   const paymentMethod = window.currentPayment || 'UPI';
 
-  try {
-    await addDoc(collection(db, 'orders'), {
-      studentName: name,
-      items: cart,
-      total,
-      slot: selectedSlot,
-      token,
-      status: 'pending',
-      paymentMethod: paymentMethod,
-      date: new Date().toISOString().split('T')[0],
-      createdAt: serverTimestamp()
-    });
+  // Create the order object
+  const orderData = {
+    studentName: name,
+    items: cart,
+    total,
+    slot: selectedSlot,
+    token,
+    status: 'pending',
+    paymentMethod: paymentMethod,
+    date: new Date().toISOString().split('T')[0],
+    createdAt: serverTimestamp()
+  };
 
-    localStorage.removeItem('cart');
-    cart = [];
-    
-    alert(`Order placed successfully!\nPayment: ${paymentMethod}\nYour token: ${token}`);
-    window.location.href = 'orders.html';
-    
-  } catch (error) {
-    console.error("Error adding document: ", error);
-    alert("There was an error placing your order.");
+  if (paymentMethod === 'UPI') {
+    // Save to session storage temporarily and go to payment gateway
+    sessionStorage.setItem('pendingOrder', JSON.stringify({ ...orderData, createdAt: null }));
+    window.location.href = 'payment.html';
+  } else {
+    // If Cash, bypass payment gateway and save directly
+    try {
+      await addDoc(collection(db, 'orders'), orderData);
+      localStorage.removeItem('cart');
+      cart = [];
+      alert(`Order placed successfully!\nPayment: Cash\nYour token: ${token}`);
+      window.location.href = 'orders.html';
+    } catch (error) {
+      console.error("Error: ", error);
+      alert("There was an error placing your order.");
+    }
   }
 });
 
