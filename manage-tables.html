@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tables — Canteen</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script>
+    if (!sessionStorage.getItem('loggedInUser')) window.location.href = 'login.html';
+  </script>
+
+  <nav class="navbar">
+    <h1>🍽️ Campus Canteen</h1>
+    <div class="nav-links" style="display: flex; align-items: center;"></div>
+  </nav>
+
+  <div class="container">
+    <h2 class="page-title">Manage Table Bookings</h2>
+    <p class="page-subtitle">Approve or reject student reservations</p>
+
+    <div id="bookingsList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 32px;"></div>
+  </div>
+
+  <script src="js/navbar.js"></script>
+
+  <script type="module">
+    import { db } from './js/firebase.js';
+    import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const list = document.getElementById('bookingsList');
+
+    async function loadBookings() {
+      list.innerHTML = '<p style="color:var(--muted);">Loading reservations...</p>';
+      try {
+        const q = query(collection(db, 'table_bookings'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+          list.innerHTML = '<div class="empty-state" style="grid-column: span 2;"><div class="emoji">🪑</div><p>No table bookings yet.</p></div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        snapshot.forEach(d => {
+          const b = d.data();
+          const dateObj = new Date(b.date);
+          const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+          
+          // Default status to pending if not set
+          const status = b.status || 'pending';
+          
+          let statusColor = 'var(--warning)'; // Yellow for pending
+          let statusText = 'PENDING';
+          if (status === 'approved') { statusColor = 'var(--success)'; statusText = 'APPROVED'; }
+          if (status === 'rejected') { statusColor = 'var(--danger)'; statusText = 'REJECTED'; }
+
+          const card = document.createElement('div');
+          card.className = 'order-card';
+          card.style.padding = '20px';
+          card.style.borderLeftColor = statusColor;
+          
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 12px;">
+              <div>
+                <div style="font-weight: 600; font-size: 18px; color: white; margin-bottom: 4px;">${b.name}</div>
+                <div style="font-size: 14px; color: var(--muted);">${b.tableNum} • ${b.guests} Guests</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.1); color: ${statusColor}; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;">${statusText}</div>
+            </div>
+            
+            <div style="display: flex; gap: 16px; font-size: 14px; color: var(--muted); margin-bottom: 16px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
+              <div>📅 ${dateStr}</div>
+              <div>⏰ ${b.time}</div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+              <button class="approve-btn" data-id="${d.id}" style="flex: 1; padding: 10px; border-radius: 8px; border: none; background: var(--success); color: white; font-weight: 600; cursor: pointer;">Accept</button>
+              <button class="reject-btn" data-id="${d.id}" style="flex: 1; padding: 10px; border-radius: 8px; border: none; background: rgba(239,68,68,0.2); color: #ef4444; font-weight: 600; cursor: pointer;">Reject</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        // Add event listeners for Accept/Reject
+        document.querySelectorAll('.approve-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.getAttribute('data-id');
+            await updateDoc(doc(db, 'table_bookings', id), { status: 'approved' });
+            loadBookings();
+          });
+        });
+
+        document.querySelectorAll('.reject-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.getAttribute('data-id');
+            if(confirm("Are you sure you want to reject this booking? It will be removed.")) {
+                await deleteDoc(doc(db, 'table_bookings', id));
+                loadBookings();
+            }
+          });
+        });
+
+      } catch (error) {
+        console.error("Error loading bookings: ", error);
+      }
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

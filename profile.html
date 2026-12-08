@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Campus Canteen</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Light Theme Variables */
+    body.light-mode {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --text: #09090b;
+      --muted: #71717a;
+      background-image: none;
+    }
+    body.light-mode .navbar { background: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(0,0,0,0.1); }
+    body.light-mode .navbar h1 { background: linear-gradient(to right, #f97316, #ea580c); -webkit-background-clip: text; }
+    body.light-mode .setting-icon { background: rgba(0,0,0,0.05); }
+    body.light-mode .toggle { background: rgba(0,0,0,0.1); }
+
+    .profile-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 40px 20px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      max-width: 500px;
+      margin: 0 auto 32px auto;
+    }
+    .profile-avatar {
+      width: 90px; height: 90px; background: rgba(249, 115, 22, 0.15); color: var(--accent);
+      border: 2px solid var(--accent); border-radius: 50%; display: flex; justify-content: center;
+      align-items: center; font-size: 36px; font-weight: 700; font-family: 'Outfit', sans-serif;
+      margin: 0 auto 16px auto; box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .profile-name { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .profile-email { color: var(--muted); font-size: 14px; font-family: 'Inter', sans-serif; }
+    .settings-list { background: var(--card); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); max-width: 500px; margin: 0 auto 32px auto; overflow: hidden; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-left { display: flex; align-items: center; gap: 16px; }
+    .setting-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+    .setting-text h4 { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .setting-text p { font-size: 12px; color: var(--muted); }
+    .toggle { width: 44px; height: 24px; background: rgba(255,255,255,0.1); border-radius: 20px; position: relative; cursor: pointer; transition: 0.3s; }
+    .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s; }
+    .toggle.active { background: var(--accent); }
+    .toggle.active::after { transform: translateX(20px); }
+    .sign-out-btn { max-width: 500px; margin: 0 auto; width: 100%; padding: 16px; border-radius: 16px; border: none; background: rgba(239, 68, 68, 0.1); color: #ef4444; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .sign-out-btn:hover { background: #ef4444; color: white; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3); }
+  </style>
+</head>
+<body>
+  <script>
+    if (!sessionStorage.getItem('loggedInUser')) window.location.href = 'login.html';
+    // Check if light mode was enabled previously
+    if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+  </script>
+
+  <nav class="navbar">
+    <h1>🍽️ Campus Canteen</h1>
+    <div class="nav-links" style="display: flex; align-items: center;"></div>
+  </nav>
+
+  <div class="container" style="padding-top: 40px;">
+    <div class="profile-card">
+      <div class="profile-avatar" id="avatarInitial">U</div>
+      <div class="profile-name" id="profileName">Loading...</div>
+      <div class="profile-email" id="profileRole">student@campus.edu</div>
+    </div>
+
+    <p style="max-width: 500px; margin: 0 auto 12px auto; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">Preferences</p>
+    <div class="settings-list">
+      
+      <div class="setting-item">
+        <div class="setting-left">
+          <div class="setting-icon">🌙</div>
+          <div class="setting-text">
+            <h4>Dark Mode</h4>
+            <p>Easier reading at night</p>
+          </div>
+        </div>
+        <!-- The Toggle now has logic to switch themes -->
+        <div class="toggle" id="themeToggle" onclick="toggleTheme(this)"></div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-left">
+          <div class="setting-icon">🔔</div>
+          <div class="setting-text">
+            <h4>Notifications</h4>
+            <p>Order updates & alerts</p>
+          </div>
+        </div>
+        <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+      </div>
+
+    </div>
+
+    <button class="sign-out-btn" id="logoutBtn"><span>🚪</span> Sign Out</button>
+  </div>
+
+  <script src="js/navbar.js"></script>
+
+  <script>
+    // THEME TOGGLE LOGIC
+    function toggleTheme(el) {
+      el.classList.toggle('active');
+      if (el.classList.contains('active')) {
+        // Currently active means dark mode is ON
+        document.body.classList.remove('light-mode');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        // Turned off means light mode
+        document.body.classList.add('light-mode');
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const name = sessionStorage.getItem('loggedInUser') || "User";
+      const role = sessionStorage.getItem('userRole');
+      
+      document.getElementById('profileName').innerText = name;
+      document.getElementById('avatarInitial').innerText = name.charAt(0).toUpperCase();
+
+      // Set Toggle to active if dark mode is on
+      const themeToggle = document.getElementById('themeToggle');
+      if (localStorage.getItem('theme') !== 'light') {
+        themeToggle.classList.add('active');
+      }
+
+      const emailEl = document.getElementById('profileRole');
+      if (role === 'staff') {
+        emailEl.innerText = "canteen.staff@campus.edu";
+        document.getElementById('avatarInitial').style.color = "#ef4444";
+        document.getElementById('avatarInitial').style.borderColor = "#ef4444";
+        document.getElementById('avatarInitial').style.background = "rgba(239,68,68,0.15)";
+      } else {
+        emailEl.innerText = "student@campus.edu";
+      }
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem('loggedInUser');
+        sessionStorage.removeItem('userRole');
+        window.location.href = 'login.html';
+      });
+    });
+  </script>
+</body>
+</html>
